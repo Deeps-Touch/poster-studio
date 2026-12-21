@@ -477,6 +477,24 @@
       return;
     }
 
+    if (L.variant === 'film') {
+      // 35mm film strip bands with sprocket holes (full-canvas layer, x=y=0,w=W,h=H)
+      const sc = scene.size, W2 = sc.w, H2 = sc.h, band = L.band || 62;
+      ctx.save();
+      ctx.fillStyle = L.color || '#08090B';
+      ctx.fillRect(0, 0, W2, band); ctx.fillRect(0, H2 - band, W2, band);
+      ctx.fillStyle = L.edge || 'rgba(255,255,255,0.12)';
+      ctx.fillRect(0, band - 1, W2, 1); ctx.fillRect(0, H2 - band, W2, 1);
+      const hw = L.holeW || 30, hh = L.holeH || 34, gap = L.gap || 24, rr = L.radius === undefined ? 6 : L.radius;
+      ctx.fillStyle = L.hole || '#EDE6D6';
+      const step = hw * 2 + gap;
+      for (let x = L.offset === undefined ? 16 : L.offset; x + 2 * hw <= W2 - 4; x += step) {
+        ctx.beginPath(); roundRect(ctx, x, (band - hh) / 2, hw, hh, rr); ctx.fill();
+        ctx.beginPath(); roundRect(ctx, x, H2 - band + (band - hh) / 2, hw, hh, rr); ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     if (L.variant === 'disc') {
       // vinyl / moon / badge disc, centred on the box
       const cx = L.x + (L.w || 0) / 2, cy = L.y + (L.h || 0) / 2, r = L.r || 200;

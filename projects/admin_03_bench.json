@@ -23,7 +23,7 @@
   "template": "operator",
   "source": "assets/sources/sakiko_bench.jpg",
   "cutout": "assets/cutout_clean.png",
-  "createdAt": 1797851384680,
+  "createdAt": 1797853897596,
   "schemeId": "admin-bench",
   "schemeFile": "admin_03_bench"
  },

@@ -21,7 +21,15 @@
     solo: { src: 'assets/cutouts/sakiko_solo.png', w: 1086, h: 2005, label: '蓝裙立绘 · 原片抠图' },
     ave: { src: 'assets/cutouts/sakiko_ave.png', w: 2284, h: 1468, label: '红黑双人 · 原片抠图' },
     bench: { src: 'assets/sources/sakiko_bench.jpg', w: 1734, h: 2600, label: '长椅双人 · 原片全幅' },
+    scene: { src: 'assets/cutouts/sakiko_bench_scene.png', w: 1020, h: 2000, label: '长椅双人 · 场景抠图（含长椅/前景）' },
   };
+  // 触碰点（在场景抠图 1020×2000 内的坐标：祥子的手落在睦的脸颊处）
+  const TOUCH = { x: 335, y: 675 };
+
+  function touchPoint(hero) {
+    const sc = hero.w / 1020;
+    return { x: hero.x + TOUCH.x * sc, y: hero.y + TOUCH.y * sc };
+  }
 
   function baseScene(o) {
     return {
@@ -490,6 +498,369 @@
     return sc;
   }
 
+
+  // ====================================================================== 8. 触碰 · 3D 咬字（立体字挤出 + 遮挡穿插）
+  function buildTouch3d() {
+    const W = 1080, H = 1620, cu = ASSETS.scene;
+    const ink = '#F4EFE1', gold = '#E9D3A2', mint = '#7CE0C3', dim = '#8DA49B';
+    const s = baseScene({
+      title: '丰川祥子 · 触碰 3D',
+      size: { w: W, h: H },
+      bg: { style: 'studio', colors: { base: '#07110F', base2: '#0C1B18', accent: gold, ink, dim }, glowX: 0.52, glowY: 0.5, glowR: 0.68, glow: 1.0, glowColor: '#155E4E', rays: 0.4, rayAngle: 18, rayColor: '#9BE8D0' },
+      meta: { schemeId: 'touch3d', template: 'touch3d' },
+    });
+    const L = s.layers;
+    L.push(Deco({ id: 'spots', name: '顶部追光', variant: 'spotlight', x: 0, y: 0, w: W, h: H, cones: [{ apex: [90, -90], base: [40, 820], color: '#D8FFF2', alpha: 0.11 }, { apex: [980, -110], base: [560, 1040], color: '#FFE2B0', alpha: 0.10 }] }));
+    // 3D 挤出标题「触碰」：面在最后，侧壁一层层错位
+    const face = Txt({ id: 'title-3d', name: '3D 主标题 · 触碰', locked: false, text: '触碰', font: 'yserif', weight: 900, size: 372, color: gold, gradient: ['#FFF5DC', '#D2A85F'], letterSpacing: 18, shadow: { color: 'rgba(0,0,0,0.55)', blur: 26, x: 0, y: 12 } });
+    centerX(face, 540); face.y = 116;
+    for (let k = 8; k >= 1; k--) {
+      const c = R.mix('#0F241F', '#7D6538', k / 8);
+      L.push(Txt({ id: 'extrude-' + k, name: '3D 侧壁 · 第 ' + k + ' 层', locked: true, text: '触碰', font: 'yserif', weight: 900, size: 372, color: c, letterSpacing: 18, x: face.x + k * 6, y: face.y + k * 7 }));
+    }
+    L.push(face);
+    // 人物场景抠图（长椅 + 两人；黑包在暗背景融掉）
+    const hh = 1280, hw = Math.round(hh * cu.w / cu.h);
+    const hero = Img({ id: 'hero', name: '人物 · 长椅场景抠图', src: cu.src, srcW: cu.w, srcH: cu.h, x: Math.round(560 - hw / 2), y: 1610 - hh, w: hw, h: hh,
+      filter: { hue: -4, sat: 0.9, bright: 1.0, contrast: 1.07, blur: 0, grayscale: 0 },
+      tint: { color: '#0E2B26', amount: 0.1 }, glow: { color: mint, blur: 26, alpha: 0.3 }, fadeBottom: { height: 300, strength: 0.86 } });
+    L.push(hero);
+    const tc = touchPoint(hero);
+    L.push(Deco({ id: 'shade-bottom', name: '底部暗场渐变', variant: 'gradient', x: 0, y: 1250, w: W, h: 370, color: '#040B09', dir: 'down', stops: [[0, 0], [0.45, 0.6], [1, 0.95]] }));
+    // 咬字：描边大字 TOUCH 压在人物前景
+    {
+      const t = Txt({ id: 'front-touch', name: '前景咬字 TOUCH（人物之前）', locked: false, text: 'TOUCH', font: 'palat', italic: true, weight: 700, size: 196, color: gold, letterSpacing: 12, opacity: 0.62 });
+      t.fillMode = 'none'; t.stroke = { width: 1.8, color: gold }; centerX(t, 540); t.y = 1128; L.push(t);
+    }
+    // 触碰点涟漪 + 小星芒
+    L.push(Deco({ id: 'ripple', name: '触碰点涟漪', variant: 'ring', x: tc.x - 98, y: tc.y - 98, w: 196, h: 196, r: 98, count: 3, gap: 27, thickness: 1.4, color: mint, opacity: 0.55 }));
+    L.push(Deco({ id: 'spark', name: '触点星芒', variant: 'stars', x: tc.x - 12, y: tc.y - 12, w: 24, h: 24, count: 1, size: 24, gap: 0, color: '#FFF3D6' }));
+    L.push(Txt({ id: 'tc-label', name: '触点标注 0.0 cm', locked: true, text: '0.0 cm', font: 'din', weight: 700, size: 24, color: '#0C2B23', letterSpacing: 1, x: Math.round(tc.x + 26), y: Math.round(tc.y + 62) }));
+    L.push(Txt({ id: 'tc-label2', name: '触点标注小字', locked: true, text: 'TOUCH POINT · 36.5℃', font: 'mono', size: 12, weight: 700, color: '#0C2B23', letterSpacing: 2, opacity: 0.82, x: Math.round(tc.x + 27), y: Math.round(tc.y + 92) }));
+    // header
+    L.push(Txt({ id: 'top-l', name: '页眉左', locked: true, text: 'AVE MUJICA  ·  TOUCH STUDY 08', font: 'mono', size: 16, weight: 700, color: mint, letterSpacing: 4, x: 68, y: 56 }));
+    {
+      const r = Txt({ id: 'top-r', name: '页眉右 · 双人', locked: true, text: '丰川祥子 × 若叶睦', font: 'cjk', size: 21, weight: 700, color: ink, letterSpacing: 3 });
+      rightTo(r, 1012); r.y = 52; L.push(r);
+    }
+    // bottom
+    L.push(Txt({ id: 'kicker', name: '副标 · A MOMENT OF TOUCH', locked: true, text: 'A MOMENT OF TOUCH  /  NO. 08  ·  3D OCCLUSION', font: 'mono', size: 16, weight: 700, color: mint, letterSpacing: 3, x: 66, y: 1300 }));
+    {
+      const t = Txt({ id: 'name-cn', name: '底部主标 · 触碰的瞬间', locked: false, text: '触碰的瞬间', font: 'yserif', weight: 900, size: 92, color: ink, gradient: ['#FFF7E4', '#E4C68F'], letterSpacing: 8, shadow: { color: 'rgba(0,0,0,0.55)', blur: 18, x: 0, y: 8 } });
+      t.x = 64; t.y = 1326; L.push(t);
+    }
+    L.push(Txt({ id: 'tagline', name: '文案 · 指尖落在脸颊', locked: false, text: '指尖落在脸颊的那一秒，舞台与喧嚣都静音了。', font: 'cjk', size: 28, weight: 600, color: ink, letterSpacing: 1, opacity: 0.94, x: 66, y: 1444 }));
+    L.push(Deco({ id: 'rule-b', name: '薄荷细线', variant: 'rule', x: 66, y: 1500, w: 430, h: 1.3, thickness: 1.3, color: mint, opacity: 0.42 }));
+    L.push(Txt({ id: 'line-small', name: '数据小字', locked: true, text: '丰川祥子  →  若叶睦   ·   0.0 cm   ·   36.5℃   ·   04:12 PM', font: 'mono', size: 15, weight: 700, color: ink, letterSpacing: 1.5, opacity: 0.82, x: 66, y: 1514 }));
+    L.push(Deco({ id: 'rule-foot', name: '页脚细线', variant: 'rule', x: 66, y: 1562, w: 948, h: 1.1, thickness: 1.1, color: ink, opacity: 0.22 }));
+    L.push(Txt({ id: 'foot-l', name: '页脚左', locked: true, text: 'POSTER STUDIO — TOUCH STUDY 08 / 3D OCCLUSION', font: 'mono', size: 12, weight: 700, color: dim, letterSpacing: 2, x: 66, y: 1572 }));
+    {
+      const r = Txt({ id: 'foot-r', name: '页脚右', locked: true, text: 'LAYERED TYPE · 2026', font: 'mono', size: 12, weight: 700, color: dim, letterSpacing: 2 });
+      rightTo(r, 1014); r.y = 1572; L.push(r);
+    }
+    // barcode + seal
+    L.push(Deco({ id: 'barcode', name: '条码', variant: 'barcode', x: 888, y: 1470, w: 124, h: 44, color: ink, opacity: 0.85, code: 'TOUCH-0.0-365' }));
+    {
+      const b = Txt({ id: 'barcode-lb', name: '条码编号', locked: true, text: 'TOUCH-0.0-365', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2 });
+      centerX(b, 950); b.y = 1520; L.push(b);
+    }
+    L.push(Deco({ id: 'seal-disc', name: '朱印', variant: 'disc', x: 918, y: 1384, w: 64, h: 64, r: 32, color: '#8E2C24', fill: true, label: false, outline: true, outlineColor: 'rgba(233,211,162,0.8)', outlineWidth: 1.6 }));
+    {
+      const c = Txt({ id: 'seal-char', name: '印文 触', locked: true, text: '触', font: 'kai', weight: 400, size: 32, color: '#F6EAD2' });
+      centerX(c, 950); c.y = Math.round(1416 - c.h / 2); L.push(c);
+    }
+    L.push(overlay(0.09, 0.03, 0.5));
+    return s;
+  }
+
+  // ====================================================================== 9. 景深 · 3D 立体抠像（虚化背景 + 同机位放大 1.07× 抠像）
+  function buildDof() {
+    const W = 1080, H = 1620, ph = ASSETS.bench, cu = ASSETS.scene;
+    const ink = '#F6F0E3', amber = '#F2B45A', dim = '#9BA9AA', teal = '#63C7D6';
+    const s = baseScene({
+      title: '丰川祥子 · 景深 3D',
+      size: { w: W, h: H },
+      bg: { style: 'studio', colors: { base: '#0A1317', base2: '#102026', accent: amber, ink, dim }, glowX: 0.5, glowY: 0.46, glowR: 0.72, glow: 0.7, glowColor: '#1E5560' },
+      meta: { schemeId: 'dof', template: 'dof' },
+    });
+    const L = s.layers;
+    // 背景：同一张原片，重虚化 + 冷调暗场
+    L.push(Img({ id: 'bg-photo', name: '背景 · 原片虚化 f/1.2', src: ph.src, srcW: ph.w, srcH: ph.h, locked: true, x: 0, y: 0, w: W, h: H, fit: 'cover', focusY: 0.5,
+      filter: { hue: 2, sat: 0.68, bright: 0.62, contrast: 1.05, blur: 22, grayscale: 0 },
+      tint: { color: '#0B2C33', amount: 0.32 }, glow: null, fadeBottom: null }));
+    L.push(Deco({ id: 'grad-top', name: '顶部压暗', variant: 'gradient', x: 0, y: 0, w: W, h: 380, color: '#04090B', dir: 'down', stops: [[0, 0.78], [1, 0]] }));
+    L.push(Deco({ id: 'grad-bot', name: '底部压暗', variant: 'gradient', x: 0, y: 1150, w: W, h: 470, color: '#04090B', dir: 'down', stops: [[0, 0], [0.45, 0.62], [1, 0.96]] }));
+    // 背景大标题「靠近」：在抠像之后被遮挡
+    const face = Txt({ id: 'title-bg', name: '背景主标 · 靠近', locked: false, text: '靠近', font: 'yserif', weight: 900, size: 356, color: amber, gradient: ['#FFE9C4', '#E39B3C'], letterSpacing: 26, shadow: { color: 'rgba(0,0,0,0.55)', blur: 30, x: 0, y: 14 } });
+    centerX(face, 540); face.y = 108;
+    for (let k = 3; k >= 1; k--) L.push(Txt({ id: 'depth-bg-' + k, name: '标题侧影 ' + k, locked: true, text: '靠近', font: 'yserif', weight: 900, size: 356, color: R.mix('#08201F', '#7A5320', k / 4), letterSpacing: 26, x: face.x + k * 6, y: face.y + k * 8 }));
+    L.push(face);
+    // frame behind cutout (cutout pops over it)
+    L.push(Deco({ id: 'frame', name: '版心细框（被抠像压住）', variant: 'frame', x: 38, y: 38, w: W - 76, h: H - 76, len: 46, thickness: 3.5, outset: 10 }));
+    // 前景抠像：较背景同区域放大约 1.04× → 立体弹出（背景已重虚化，位置服务于构图）
+    const k = 1.04, hw = Math.round(cu.w * (1080 / 1734) * k), hh = Math.round(cu.h * (1080 / 1734) * k);
+    const hero = Img({ id: 'hero', name: '人物 · 场景抠像（放大 1.04× 弹出）', src: cu.src, srcW: cu.w, srcH: cu.h, x: 236, y: 300, w: hw, h: hh,
+      filter: { hue: -2, sat: 1.0, bright: 1.06, contrast: 1.09, blur: 0, grayscale: 0 },
+      tint: { color: '#123039', amount: 0.05 }, glow: { color: 'rgba(0,0,0,0.62)', blur: 46, alpha: 1 }, fadeBottom: null });
+    L.push(hero);
+    L.push(Deco({ id: 'shade-bottom', name: '人物底部压暗（文字底）', variant: 'gradient', x: 0, y: 1120, w: W, h: 500, color: '#04090B', dir: 'down', stops: [[0, 0], [0.35, 0.52], [0.7, 0.9], [1, 0.97]] }));
+    const tc = touchPoint(hero);
+    // 对焦环 + 标注
+    L.push(Deco({ id: 'focus-ring', name: '对焦环', variant: 'ring', x: tc.x - 88, y: tc.y - 88, w: 176, h: 176, r: 88, count: 2, gap: 22, thickness: 1.4, color: amber, opacity: 0.78 }));
+    L.push(Deco({ id: 'focus-cross', name: '对焦十字', variant: 'plus', x: Math.round(tc.x), y: Math.round(tc.y), w: 0, h: 0, stepX: 12, stepY: 12, size: 9, color: amber, opacity: 0.95 }));
+    L.push(Deco({ id: 'lock-pill', name: '对焦标注底', variant: 'rect', x: Math.round(tc.x + 92), y: Math.round(tc.y - 40), w: 172, h: 70, radius: 6, color: '#051013', opacity: 0.58 }));
+    L.push(Txt({ id: 'lock-1', name: 'FOCUS LOCK', locked: true, text: 'FOCUS LOCK · 对焦锁定', font: 'mono', size: 11, weight: 700, color: amber, letterSpacing: 2, x: Math.round(tc.x + 104), y: Math.round(tc.y - 32) }));
+    L.push(Txt({ id: 'lock-2', name: '0.0 cm · 36.5℃', locked: true, text: '0.0 cm · 36.5℃', font: 'din', size: 21, weight: 700, color: ink, letterSpacing: 1, x: Math.round(tc.x + 104), y: Math.round(tc.y - 10) }));
+    L.push(Deco({ id: 'rule-foot', name: '页脚细线', variant: 'rule', x: 64, y: 1564, w: 952, h: 1.2, thickness: 1.2, color: ink, opacity: 0.24 }));
+    // header
+    L.push(Txt({ id: 'top-l', name: '页眉左 · 景深', locked: true, text: 'DEPTH OF FIELD  ·  50mm  f/1.2', font: 'mono', size: 16, weight: 700, color: amber, letterSpacing: 4, x: 68, y: 56 }));
+    {
+      const r = Txt({ id: 'top-r', name: '页眉右 · 双人', locked: true, text: '丰川祥子 × 若叶睦', font: 'cjk', size: 21, weight: 700, color: ink, letterSpacing: 3 });
+      rightTo(r, 1012); r.y = 52; L.push(r);
+    }
+    {
+      const v = Txt({ id: 'edge-text', name: '右侧竖排小字', locked: true, text: 'SHARP SUBJECT  ·  SOFT BACKGROUND  ·  POP-OUT 1.07×  ·  TOUCH STUDY 09', font: 'mono', size: 14, weight: 700, color: dim, letterSpacing: 4, opacity: 0.85 });
+      v.rotation = 90; v.x = Math.round(1014 - v.w / 2); v.y = Math.round(820 - v.h / 2); L.push(v);
+    }
+    // bottom
+    L.push(Txt({ id: 'kicker', name: '副标 · POP-OUT', locked: true, text: 'PHOTO STUDY 09  —  POP-OUT / 3D SEPARATION', font: 'mono', size: 16, weight: 700, color: amber, letterSpacing: 3, x: 66, y: 1312 }));
+    {
+      const t = Txt({ id: 'name-cn', name: '底部主标 · 靠近一点', locked: false, text: '靠近一点', font: 'yserif', weight: 900, size: 96, color: ink, gradient: ['#FFF7E8', '#EBCB9B'], letterSpacing: 8, shadow: { color: 'rgba(0,0,0,0.6)', blur: 20, x: 0, y: 8 } });
+      t.x = 64; t.y = 1338; L.push(t);
+    }
+    L.push(Txt({ id: 'tagline', name: '文案 · 再靠近一点', locked: false, text: '再靠近一点，就能听见彼此的心跳。', font: 'cjk', size: 28, weight: 600, color: ink, letterSpacing: 1, opacity: 0.94, x: 66, y: 1460 }));
+    L.push(Txt({ id: 'line-small', name: '说明小字', locked: true, text: '祥子在摸睦的脸  ·  原片 1734×2600  ·  前景抠像 1.04×  ·  背景虚化景深分离', font: 'mono', size: 14, weight: 700, color: dim, letterSpacing: 1.5, x: 66, y: 1508 }));
+    L.push(Txt({ id: 'foot-l', name: '页脚左', locked: true, text: 'POSTER STUDIO — DEPTH SERIES 09', font: 'mono', size: 12, weight: 700, color: dim, letterSpacing: 2, x: 66, y: 1572 }));
+    {
+      const r = Txt({ id: 'foot-r', name: '页脚右', locked: true, text: 'TOGAWA SAKIKO × WAKABA MUTSUMI', font: 'mono', size: 12, weight: 700, color: dim, letterSpacing: 2 });
+      rightTo(r, 1014); r.y = 1572; L.push(r);
+    }
+    L.push(Deco({ id: 'barcode', name: '条码', variant: 'barcode', x: 888, y: 1392, w: 124, h: 44, color: ink, opacity: 0.85, code: 'DOF-1.2-50MM' }));
+    {
+      const b = Txt({ id: 'barcode-lb', name: '条码编号', locked: true, text: 'DOF-1.2-50MM', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2 });
+      centerX(b, 950); b.y = 1442; L.push(b);
+    }
+    L.push(Deco({ id: 'seal-disc', name: '琥珀印', variant: 'disc', x: 918, y: 1304, w: 64, h: 64, r: 32, color: '#8E5A16', fill: true, label: false, outline: true, outlineColor: 'rgba(242,180,90,0.85)', outlineWidth: 1.6 }));
+    {
+      const c = Txt({ id: 'seal-char', name: '印文 近', locked: true, text: '近', font: 'kai', weight: 400, size: 32, color: '#FFF0D2' });
+      centerX(c, 950); c.y = Math.round(1336 - c.h / 2); L.push(c);
+    }
+    L.push(overlay(0.06, 0, 0.45));
+    return s;
+  }
+
+  // ====================================================================== 10. 掌心 · 36.5℃（暖纸画册 + 原片全幅，不抠图）
+  function buildPalm() {
+    const W = 1080, H = 1620, ph = ASSETS.bench;
+    const paper = '#F2EBDD', ink = '#2B2620', verm = '#C24A2E', dim = '#8B7A6B';
+    const s = baseScene({
+      title: '丰川祥子 · 掌心 36.5℃',
+      size: { w: W, h: H },
+      bg: { style: 'paper', colors: { base: paper, base2: '#E8DCC8', accent: verm, ink, dim }, grain: 0.55 },
+      meta: { schemeId: 'palm', template: 'palm' },
+    });
+    const L = s.layers;
+    // headers
+    L.push(Txt({ id: 'top-l', name: '页眉左', locked: true, text: 'TOUCH STUDY 10  —  36.5℃', font: 'mono', size: 16, weight: 700, color: verm, letterSpacing: 4, x: 64, y: 52 }));
+    {
+      const r = Txt({ id: 'top-r', name: '页眉右', locked: true, text: 'POSTER STUDIO · WARM EDITION', font: 'mono', size: 13, weight: 700, color: dim, letterSpacing: 2 });
+      rightTo(r, 1016); r.y = 56; L.push(r);
+    }
+    {
+      const t = Txt({ id: 'name-cn', name: '主标 · 掌心', locked: false, text: '掌心', font: 'yserif', weight: 900, size: 208, color: ink, letterSpacing: 16, shadow: { color: 'rgba(70,45,25,0.16)', blur: 8, x: 0, y: 4 } });
+      t.x = 58; t.y = 82; L.push(t);
+    }
+    L.push(Txt({ id: 'sub-cn', name: '副标 · 触碰的温度', locked: false, text: '触碰的温度', font: 'cjk', size: 34, weight: 800, color: ink, letterSpacing: 4, x: 64, y: 336 }));
+    {
+      const r = Txt({ id: 'temp-big', name: '36.5℃ 大字', locked: false, text: '36.5℃', font: 'din', weight: 700, size: 108, color: verm, letterSpacing: 2 });
+      rightTo(r, 1018); r.y = 88; L.push(r);
+      const r2 = Txt({ id: 'temp-sub', name: '温度说明', locked: true, text: 'BODY TEMPERATURE · 掌心温度', font: 'mono', size: 13, weight: 700, color: dim, letterSpacing: 2 });
+      rightTo(r2, 1016); r2.y = 214; L.push(r2);
+      const r3 = Txt({ id: 'tagline-top', name: '短句', locked: false, text: '指尖落下，午后忽然安静。', font: 'cjk', size: 22, weight: 600, color: ink, letterSpacing: 1, opacity: 0.9 });
+      rightTo(r3, 1016); r3.y = 250; L.push(r3);
+    }
+    // paper print backing + photo (original, graded)
+    L.push(Deco({ id: 'print-back', name: '相纸白边', variant: 'rect', x: 112, y: 400, w: 856, h: 1086, radius: 2, color: '#FBF6EC' }));
+    const photo = Img({ id: 'photo', name: '人物 · 原片全幅（暖调，未重绘）', src: ph.src, srcW: ph.w, srcH: ph.h, locked: true, x: 128, y: 416, w: 824, h: 1054, fit: 'cover', focusY: 0.42,
+      filter: { hue: 4, sat: 0.94, bright: 1.02, contrast: 1.03, blur: 0, grayscale: 0 },
+      tint: { color: '#FFD9A8', amount: 0.07 }, glow: { color: 'rgba(70,45,25,0.3)', blur: 28, alpha: 1 }, fadeBottom: null });
+    L.push(photo);
+    // touch point mapping in this photo box: src (835,1235)
+    const sc = 824 / ph.w; // 0.4752
+    const sy0 = (ph.h * sc - 1054) * 0.42 / sc;
+    const tc = { x: 128 + 835 * sc, y: 416 + (1235 - sy0) * sc };
+    L.push(Deco({ id: 'ripple', name: '触碰点涟漪', variant: 'ring', x: tc.x - 78, y: tc.y - 78, w: 156, h: 156, r: 78, count: 3, gap: 22, thickness: 1.4, color: verm, opacity: 0.82 }));
+    L.push(Deco({ id: 'cross', name: '触点十字', variant: 'plus', x: Math.round(tc.x), y: Math.round(tc.y), w: 0, h: 0, stepX: 12, stepY: 12, size: 8, color: verm, opacity: 0.95 }));
+    L.push(Deco({ id: 'pill', name: '触点标注底', variant: 'rect', x: Math.round(tc.x + 96), y: Math.round(tc.y + 22), w: 190, h: 58, radius: 4, color: '#FBF4E7', opacity: 0.92 }));
+    L.push(Txt({ id: 'pill-1', name: 'TOUCH POINT', locked: true, text: 'TOUCH POINT · 触碰点', font: 'mono', size: 11, weight: 700, color: verm, letterSpacing: 2, x: Math.round(tc.x + 108), y: Math.round(tc.y + 28) }));
+    L.push(Txt({ id: 'pill-2', name: '0.0 cm · 36.5℃', locked: true, text: '0.0 cm  ·  36.5℃', font: 'din', size: 21, weight: 700, color: ink, letterSpacing: 1, x: Math.round(tc.x + 108), y: Math.round(tc.y + 48) }));
+    // bottom captions
+    L.push(Deco({ id: 'rule-b', name: '分隔线', variant: 'rule', x: 64, y: 1512, w: 952, h: 1.3, thickness: 1.3, color: ink, opacity: 0.32 }));
+    L.push(Txt({ id: 'caption', name: '图注', locked: false, text: '午后四点十二分，广场长椅。她伸手，指尖落在她的脸颊上。', font: 'cjk', size: 21, weight: 500, color: ink, letterSpacing: 0.5, x: 66, y: 1522 }));
+    L.push(Txt({ id: 'line-mono', name: '场景小字', locked: true, text: 'SCENE — PLAZA BENCH · 04:12 PM · NATURAL LIGHT · SUBJECTS UNRETOUCHED', font: 'mono', size: 12, weight: 700, color: dim, letterSpacing: 1.5, x: 66, y: 1564 }));
+    L.push(Deco({ id: 'rule-foot', name: '页脚细线', variant: 'rule', x: 64, y: 1588, w: 952, h: 1, thickness: 1, color: ink, opacity: 0.22 }));
+    L.push(Txt({ id: 'foot-l', name: '页脚左', locked: true, text: 'TOUCH STUDY 10  /  掌心 · 36.5℃', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2, x: 66, y: 1596 }));
+    {
+      const r = Txt({ id: 'foot-r', name: '页脚右', locked: true, text: '丰川祥子 × 若叶睦 · 原片全幅 · 未二次生图', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 1.5 });
+      rightTo(r, 1016); r.y = 1596; L.push(r);
+    }
+    L.push(Deco({ id: 'seal-disc', name: '朱印', variant: 'disc', x: 888, y: 1336, w: 72, h: 72, r: 36, color: verm, fill: true, label: false, outline: true, outlineColor: 'rgba(251,246,236,0.75)', outlineWidth: 1.6 }));
+    {
+      const c = Txt({ id: 'seal-char', name: '印文 触', locked: true, text: '触', font: 'kai', weight: 400, size: 36, color: '#FBF3E3' });
+      centerX(c, 924); c.y = Math.round(1372 - c.h / 2); L.push(c);
+    }
+    L.push(overlay(0.07, 0, 0.08));
+    return s;
+  }
+
+  // ====================================================================== 11. 昼与绿 · 双人特集（双色圆 + 大字符 + 场景抠像）
+  function buildDual() {
+    const W = 1080, H = 1350, cu = ASSETS.scene;
+    const ink = '#F2EFE4', mint = '#9BD8B5', sky = '#8FC7FF', dim = '#8CA59B', coral = '#FF8A7A';
+    const s = baseScene({
+      title: '丰川祥子 · 昼与绿',
+      size: { w: W, h: H },
+      bg: { style: 'studio', colors: { base: '#0C1714', base2: '#14241F', accent: mint, ink, dim }, glowX: 0.5, glowY: 0.52, glowR: 0.7, glow: 0.85, glowColor: '#1E5A46' },
+      meta: { schemeId: 'dual', template: 'dual' },
+    });
+    const L = s.layers;
+    // venn discs
+    L.push(Deco({ id: 'venn-l', name: '鼠尾草圆 · 睦', variant: 'disc', x: 180, y: 500, w: 456, h: 456, r: 228, color: '#4E8B72', fill: true, label: false, outline: true, outlineColor: 'rgba(155,216,181,0.55)', outlineWidth: 1.6, opacity: 0.8 }));
+    L.push(Deco({ id: 'venn-r', name: '雾蓝圆 · 祥子', variant: 'disc', x: 444, y: 500, w: 456, h: 456, r: 228, color: '#3D6FA8', fill: true, label: false, outline: true, outlineColor: 'rgba(143,199,255,0.55)', outlineWidth: 1.6, opacity: 0.8 }));
+    // big names behind cutout
+    {
+      const mu = Txt({ id: 'char-mu', name: '大字 · 睦', locked: false, text: '睦', font: 'yserif', weight: 900, size: 430, color: mint, gradient: ['#DDF8E8', '#7CC3A0'], shadow: { color: 'rgba(0,0,0,0.45)', blur: 22, x: 0, y: 10 } });
+      mu.x = 44; mu.y = 392; L.push(mu);
+      const sk = Txt({ id: 'char-sakiko', name: '大字 · 祥子（竖排）', locked: false, text: '祥子', font: 'yserif', weight: 900, size: 200, color: sky, gradient: ['#E8F4FF', '#7FB4F0'], letterSpacing: 12, vertical: true, shadow: { color: 'rgba(0,0,0,0.45)', blur: 20, x: 0, y: 10 } });
+      sk.x = 760; sk.y = 338; L.push(sk);
+    }
+    // top header
+    {
+      const k = Txt({ id: 'kicker', name: '页眉 · DUAL FEATURE', locked: true, text: 'AVE MUJICA  ·  DUAL FEATURE', font: 'mono', size: 16, weight: 700, color: mint, letterSpacing: 5 });
+      centerX(k, 540); k.y = 50; L.push(k);
+      const t = Txt({ id: 'title-top', name: '标题 · 昼与绿', locked: false, text: '昼与绿', font: 'yserif', weight: 900, size: 88, color: ink, gradient: ['#F8F5EA', '#C0E6D2'], letterSpacing: 18 });
+      centerX(t, 540); t.y = 80; L.push(t);
+      const en = Txt({ id: 'top-en', name: '英文副标', locked: true, text: 'A DAYLIGHT DUET  —  SAKIKO × MUTSUMI', font: 'mono', size: 13, weight: 700, color: dim, letterSpacing: 3 });
+      centerX(en, 540); en.y = 190; L.push(en);
+    }
+    L.push(Deco({ id: 'rule-l', name: '左饰线', variant: 'rule', x: 280, y: 254, w: 190, h: 1.3, thickness: 1.3, color: mint, opacity: 0.55 }));
+    L.push(Deco({ id: 'rule-r', name: '右饰线', variant: 'rule', x: 610, y: 254, w: 190, h: 1.3, thickness: 1.3, color: sky, opacity: 0.55 }));
+    {
+      const h = Txt({ id: 'heart', name: '♡', locked: true, text: '♡', font: 'palat', weight: 700, size: 40, color: coral });
+      centerX(h, 540); h.y = 232; L.push(h);
+    }
+    // hero scene cutout
+    const hh = 1060, hw = Math.round(hh * cu.w / cu.h);
+    const hero = Img({ id: 'hero', name: '人物 · 长椅场景抠图', src: cu.src, srcW: cu.w, srcH: cu.h, x: Math.round(540 - hw / 2), y: 1330 - hh, w: hw, h: hh,
+      filter: { hue: -3, sat: 0.96, bright: 1.02, contrast: 1.05, blur: 0, grayscale: 0 },
+      tint: { color: '#0D2E26', amount: 0.06 }, glow: { color: mint, blur: 28, alpha: 0.35 }, fadeBottom: { height: 230, strength: 0.82 } });
+    L.push(hero);
+    const tc = touchPoint(hero);
+    L.push(Deco({ id: 'ripple', name: '触碰点涟漪', variant: 'ring', x: tc.x - 86, y: tc.y - 86, w: 172, h: 172, r: 86, count: 3, gap: 22, thickness: 1.3, color: mint, opacity: 0.65 }));
+    L.push(Deco({ id: 'spark', name: '星芒', variant: 'stars', x: tc.x - 10, y: tc.y - 10, w: 20, h: 20, count: 1, size: 20, gap: 0, color: '#FFF3D6' }));
+    L.push(Deco({ id: 'shade-bottom', name: '底部暗场渐变', variant: 'gradient', x: 0, y: 1120, w: W, h: 230, color: '#040B08', dir: 'down', stops: [[0, 0], [0.5, 0.58], [1, 0.93]] }));
+    {
+      const v = Txt({ id: 'edge-text', name: '右侧竖排小字', locked: true, text: 'TOUCH · 0.0 cm · DAYLIGHT · 04:12 PM', font: 'mono', size: 13, weight: 700, color: dim, letterSpacing: 4, opacity: 0.85 });
+      v.rotation = 90; v.x = Math.round(1014 - v.w / 2); v.y = Math.round(780 - v.h / 2); L.push(v);
+    }
+    {
+      const tag = Txt({ id: 'tagline', name: '主文案', locked: false, text: '她伸手，替她拂去午后的风。', font: 'cjk', size: 32, weight: 700, color: ink, letterSpacing: 3, shadow: { color: 'rgba(0,0,0,0.6)', blur: 14, x: 0, y: 4 } });
+      centerX(tag, 540); tag.y = 1200; L.push(tag);
+    }
+    // names row
+    L.push(Txt({ id: 'n-left', name: '丰川祥子', locked: false, text: '丰川祥子  SAKIKO', font: 'cjk', size: 24, weight: 800, color: ink, letterSpacing: 2, x: 68, y: 1256 }));
+    L.push(Txt({ id: 'n-left-en', name: '祥子小字', locked: true, text: 'PIANO · COMPOSER', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2, x: 70, y: 1286 }));
+    {
+      const r = Txt({ id: 'n-right', name: '若叶睦', locked: false, text: 'MUTSUMI  若叶睦', font: 'cjk', size: 24, weight: 800, color: ink, letterSpacing: 2 });
+      rightTo(r, 1012); r.y = 1256; L.push(r);
+      const r2 = Txt({ id: 'n-right-en', name: '睦小字', locked: true, text: 'GUITAR · STILLNESS', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2 });
+      rightTo(r2, 1012); r2.y = 1286; L.push(r2);
+    }
+    {
+      const x = Txt({ id: 'name-x', name: '×', locked: true, text: '×', font: 'palat', weight: 700, size: 34, color: coral });
+      centerX(x, 540); x.y = 1254; L.push(x);
+    }
+    L.push(Deco({ id: 'rule-foot', name: '页脚细线', variant: 'rule', x: 60, y: 1310, w: 960, h: 1.1, thickness: 1.1, color: ink, opacity: 0.22 }));
+    L.push(Txt({ id: 'foot-l', name: '页脚左', locked: true, text: 'POSTER STUDIO — DUAL FEATURE 11 / 昼与绿', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2, x: 62, y: 1318 }));
+    {
+      const r = Txt({ id: 'foot-r', name: '页脚右', locked: true, text: 'SAKIKO × MUTSUMI · 2026', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2 });
+      rightTo(r, 1018); r.y = 1318; L.push(r);
+    }
+    L.push(overlay(0.07, 0, 0.42));
+    return s;
+  }
+
+  // ====================================================================== 12. 午后胶片 · 35mm（原片全幅 + 片框 + 橙色日期印）
+  function buildFilm() {
+    const W = 1080, H = 1620, ph = ASSETS.bench;
+    const ink = '#F2E9D8', amber = '#FF9B3D', dim = '#A79C8E', coral = '#D8492F';
+    const s = baseScene({
+      title: '丰川祥子 · 午后胶片',
+      size: { w: W, h: H },
+      bg: { style: 'solid', colors: { base: '#0A0A0B', base2: '#0A0A0B', accent: amber, ink, dim } },
+      meta: { schemeId: 'film', template: 'film' },
+    });
+    const L = s.layers;
+    // photo inside 35mm frame
+    L.push(Img({ id: 'photo', name: '人物 · 原片全幅（胶片暖调，未重绘）', src: ph.src, srcW: ph.w, srcH: ph.h, locked: true, x: 0, y: 62, w: W, h: H - 124, fit: 'cover', focusY: 0.42,
+      filter: { hue: 4, sat: 0.95, bright: 1.0, contrast: 1.05, blur: 0, grayscale: 0 },
+      tint: { color: '#FFB35C', amount: 0.07 }, glow: null, fadeBottom: null }));
+    // film strip with sprocket holes
+    L.push(Deco({ id: 'film-strip', name: '35mm 胶片齿孔框', variant: 'film', x: 0, y: 0, w: W, h: H, band: 62, color: '#08090B', hole: '#E9E2D2', holeW: 30, holeH: 34, gap: 24, offset: 14, radius: 6 }));
+    // light leak + gradients
+    L.push(Deco({ id: 'leak', name: '漏光 · 右上', variant: 'gradient', x: 760, y: 62, w: 320, h: 520, color: '#FF8A3A', dir: 'down', stops: [[0, 0.5], [1, 0]], opacity: 0.55, blend: 'screen' }));
+    L.push(Deco({ id: 'grad-top', name: '顶部压暗', variant: 'gradient', x: 0, y: 62, w: W, h: 260, color: '#0B0705', dir: 'down', stops: [[0, 0.55], [1, 0]] }));
+    L.push(Deco({ id: 'grad-left', name: '左侧压暗（竖排标题底）', variant: 'gradient', x: 0, y: 160, w: 420, h: 860, color: '#0A0806', dir: 'right', stops: [[0, 0.62], [0.6, 0.34], [1, 0]] }));
+    L.push(Deco({ id: 'grad-bot', name: '底部压暗', variant: 'gradient', x: 0, y: 1140, w: W, h: 480, color: '#0B0705', dir: 'down', stops: [[0, 0], [0.45, 0.6], [1, 0.95]] }));
+    // vertical title
+    {
+      const t = Txt({ id: 'title-vert', name: '竖排主标 · 触到你的脸', locked: false, text: '触到你的脸', font: 'yserif', weight: 900, size: 102, color: ink, gradient: ['#FFF6E6', '#E7C89B'], letterSpacing: 12, vertical: true, shadow: { color: 'rgba(0,0,0,0.6)', blur: 18, x: 0, y: 6 } });
+      t.x = 70; t.y = 286; L.push(t);
+      const v = Txt({ id: 'title-vert-sub', name: '竖排英文副标', locked: true, text: 'SAKIKO TOGAWA × WAKABA MUTSUMI  —  A TOUCH IN DAYLIGHT', font: 'mono', size: 14, weight: 700, color: amber, letterSpacing: 4 });
+      v.rotation = 90; v.x = Math.round(226 - v.w / 2); v.y = Math.round(700 - v.h / 2); L.push(v);
+    }
+    // top labels
+    L.push(Txt({ id: 'top-l', name: '页眉左 · 胶片信息', locked: true, text: 'KODAK PORTRA 400  ·  35mm  ·  FRAME 24A', font: 'mono', size: 15, weight: 700, color: ink, letterSpacing: 3, x: 72, y: 104 }));
+    {
+      const r = Txt({ id: 'top-r', name: '页眉右 · 日期', locked: true, text: 'DEC 2026 — 04:12 PM', font: 'mono', size: 15, weight: 700, color: amber, letterSpacing: 3 });
+      rightTo(r, 1008); r.y = 104; L.push(r);
+    }
+    // camera date imprint (right-lower, inside photo)
+    {
+      const d = Txt({ id: 'date-stamp', name: '日期印 04 12 \'26', locked: true, text: "04 12 '26", font: 'din', weight: 700, size: 56, color: amber, letterSpacing: 8, glow: { color: '#FF7A1A', blur: 18 } });
+      rightTo(d, 1004); d.y = 982; L.push(d);
+      const d2 = Txt({ id: 'date-sub', name: '日期印小字', locked: true, text: 'AUTO · ISO 400 · f/2', font: 'mono', size: 12, weight: 700, color: amber, letterSpacing: 2, opacity: 0.8 });
+      rightTo(d2, 1004); d2.y = 1052; L.push(d2);
+    }
+    // bottom texts
+    L.push(Txt({ id: 'kicker', name: '副标 · FILM SERIES', locked: true, text: 'POSTER STUDIO · FILM SERIES 12 — 午后 04:12', font: 'mono', size: 16, weight: 700, color: amber, letterSpacing: 3, x: 66, y: 1300 }));
+    {
+      const t = Txt({ id: 'name-cn', name: '底部主标 · 她触到了她的脸', locked: false, text: '她触到了她的脸', font: 'yserif', weight: 900, size: 86, color: ink, gradient: ['#FFF6E6', '#E7C89B'], letterSpacing: 6, shadow: { color: 'rgba(0,0,0,0.6)', blur: 18, x: 0, y: 8 } });
+      t.x = 64; t.y = 1328; L.push(t);
+    }
+    L.push(Txt({ id: 'tagline', name: '文案 · 午后', locked: false, text: '午后的光落在长椅上，指尖很轻，像一句没说出口的话。', font: 'cjk', size: 26, weight: 500, color: ink, letterSpacing: 0.5, opacity: 0.92, x: 66, y: 1444 }));
+    L.push(Deco({ id: 'rule-b', name: '琥珀细线', variant: 'rule', x: 66, y: 1500, w: 380, h: 1.3, thickness: 1.3, color: amber, opacity: 0.5 }));
+    L.push(Txt({ id: 'line-small', name: '参数小字', locked: true, text: 'PORTRA 400 · 35MM · f/2 · 1/500s · NATURAL LIGHT · 原片全幅', font: 'mono', size: 14, weight: 700, color: dim, letterSpacing: 1.5, x: 66, y: 1512 }));
+    L.push(Deco({ id: 'rule-foot', name: '页脚细线', variant: 'rule', x: 66, y: 1536, w: 948, h: 1.1, thickness: 1.1, color: ink, opacity: 0.24 }));
+    L.push(Txt({ id: 'foot-l', name: '页脚左', locked: true, text: 'TOUCH STUDY 12  /  FILM DIARY — 35MM', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2, x: 66, y: 1544 }));
+    {
+      const r = Txt({ id: 'foot-r', name: '页脚右', locked: true, text: '丰川祥子 × 若叶睦 · 2026.12', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 1.5 });
+      rightTo(r, 1014); r.y = 1544; L.push(r);
+    }
+    L.push(Deco({ id: 'barcode', name: '条码', variant: 'barcode', x: 888, y: 1458, w: 124, h: 40, color: ink, opacity: 0.85, code: 'FRAME-24A-0412' }));
+    {
+      const b = Txt({ id: 'barcode-lb', name: '条码编号', locked: true, text: 'FRAME-24A · 04:12', font: 'mono', size: 11, weight: 700, color: dim, letterSpacing: 2 });
+      centerX(b, 950); b.y = 1502; L.push(b);
+    }
+    L.push(Deco({ id: 'seal-disc', name: '朱印', variant: 'disc', x: 916, y: 1368, w: 68, h: 68, r: 34, color: coral, fill: true, label: false, outline: true, outlineColor: 'rgba(242,233,216,0.75)', outlineWidth: 1.6 }));
+    {
+      const c = Txt({ id: 'seal-char', name: '印文 昼', locked: true, text: '昼', font: 'kai', weight: 400, size: 34, color: '#FBF3E4' });
+      centerX(c, 950); c.y = Math.round(1402 - c.h / 2); L.push(c);
+    }
+    L.push(overlay(0.1, 0.02, 0.35));
+    return s;
+  }
+
   // ====================================================================== registry
   const SCHEMES = [
     { id: 'opera', group: '丰川祥子 · 主题海报', file: 'sakiko_01_opera', title: '假面歌剧 · Oblivionis', en: 'MASQUERADE OPERA', photo: '蓝裙立绘（抠图）', size: [1080, 1620],
@@ -512,6 +883,16 @@
       desc: '同一版式套入横幅双人抠图：自动适配宽幅构图（人物上移、下方留出标题区）。', theme: '石墨 / 警示黄 / 科技', build: () => buildAdmin('ave') },
     { id: 'admin-bench', group: '管理员 · 原版式试做', file: 'admin_03_bench', title: '管理员 · 长椅原片全幅', en: 'ENDFIELD OPERATOR', photo: '长椅双人（原片全幅）', size: [1080, 1620],
       desc: '长椅实景整幅压暗做底图（不抠图、不重绘人物），叠上干员档案标题与能量光带。', theme: '石墨 / 警示黄 / 科技', build: () => buildAdmin('bench') },
+    { id: 'touch3d', group: '丰川祥子 × 若叶睦 · 触脸篇', file: 'sakiko_08_touch3d', title: '触碰 · 3D 咬字', en: 'A MOMENT OF TOUCH · 3D OCCLUSION', photo: '长椅双人（场景抠图）', size: [1080, 1620],
+      desc: '立体挤出「触碰」大字被人物抠像咬住遮挡，前景描边 TOUCH 反压人物（前后穿插 3D）；触点涟漪/星芒、0.0cm 标注与朱印。', theme: '墨绿 / 香槟金 / 3D 咬字', build: buildTouch3d },
+    { id: 'dof', group: '丰川祥子 × 若叶睦 · 触脸篇', file: 'sakiko_09_dof', title: '景深 · 3D 立体抠像', en: 'DEPTH OF FIELD · f/1.2 POP-OUT', photo: '长椅双人（虚化原片 + 抠像）', size: [1080, 1620],
+      desc: '同一张原片重虚化做冷调背景，前景场景抠像放大 1.04× 弹出并压住版心框；对焦环锁定摸脸触点，0.0cm · 36.5℃。', theme: '青黑 / 琥珀 / 景深弹出', build: buildDof },
+    { id: 'palm', group: '丰川祥子 × 若叶睦 · 触脸篇', file: 'sakiko_10_palm', title: '掌心 · 36.5℃', en: 'TOUCH STUDY 10 · WARM EDITION', photo: '长椅双人（原片全幅 · 暖调）', size: [1080, 1620],
+      desc: '暖米纸画册版式：原片做相纸相片（不抠图、不重绘），「掌心 / 36.5℃」衬线主标、触点涟漪与朱印，柔和书写午后那一下触碰。', theme: '米纸 / 朱砂 / 暖调画册', build: buildPalm },
+    { id: 'dual', group: '丰川祥子 × 若叶睦 · 触脸篇', file: 'sakiko_11_dual', title: '昼与绿 · 双人特集', en: 'A DAYLIGHT DUET — SAKIKO × MUTSUMI', photo: '长椅双人（场景抠图）', size: [1080, 1350],
+      desc: '鼠尾草绿 × 雾蓝双色圆叠出「交集」，巨型衬线「睦 / 祥子」被中央双人抠像遮挡；♡ 与「她伸手，替她拂去午后的风」。', theme: '墨绿 / 鼠尾草 / 雾蓝双人', build: buildDual },
+    { id: 'film', group: '丰川祥子 × 若叶睦 · 触脸篇', file: 'sakiko_12_film', title: '午后胶片 · 35mm', en: 'KODAK PORTRA 400 · FRAME 24A', photo: '长椅双人（原片全幅 · 胶片暖调）', size: [1080, 1620],
+      desc: '35mm 胶片齿孔框 + 暖调原片全幅（不抠图）、右上漏光、橙色日期印「04 12 26」、竖排衬线「触到你的脸」与胶片小字。', theme: '胶片黑 / 橙色日期印 / 竖排', build: buildFilm },
   ];
 
   function build(id) {

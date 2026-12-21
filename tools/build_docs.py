@@ -146,6 +146,7 @@ def main():
         os.path.join(ASSETS, "cutouts", "sakiko_solo.png"): ("cutouts", "sakiko_solo.webp", 88),
         os.path.join(ASSETS, "cutouts", "sakiko_ave.png"): ("cutouts", "sakiko_ave.webp", 84),
         os.path.join(ASSETS, "cutout_clean.png"): ("cutouts", "cutout_clean.webp", 88),
+        os.path.join(ASSETS, "cutouts", "sakiko_bench_scene.png"): ("cutouts", "sakiko_bench_scene.webp", 84),
     }
     for src, (sub, dst, q) in conv.items():
         Image.open(src).convert("RGBA").save(os.path.join(studio, "assets", sub, dst), "WEBP", quality=q, method=5)
@@ -164,6 +165,7 @@ def main():
                 s = s[1:]
             s = s.replace("assets/cutouts/sakiko_solo.png", "assets/cutouts/sakiko_solo.webp")
             s = s.replace("assets/cutouts/sakiko_ave.png", "assets/cutouts/sakiko_ave.webp")
+            s = s.replace("assets/cutouts/sakiko_bench_scene.png", "assets/cutouts/sakiko_bench_scene.webp")
             s = s.replace("assets/cutout_clean.png", "assets/cutouts/cutout_clean.webp")
             s = s.replace("assets/cutouts/cutout_clean.png", "assets/cutouts/cutout_clean.webp")
             return s

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21 19:09:50",
+ "generatedAt": "2026-12-21 19:52:06",
  "schemes": [
   {
    "id": "opera",
@@ -160,6 +160,86 @@
    "preview": "previews/admin_03_bench.jpg",
    "png": "admin_03_bench.png",
    "psd": "admin_03_bench.psd"
+  },
+  {
+   "id": "touch3d",
+   "file": "sakiko_08_touch3d",
+   "group": "丰川祥子 × 若叶睦 · 触脸篇",
+   "title": "触碰 · 3D 咬字",
+   "en": "A MOMENT OF TOUCH · 3D OCCLUSION",
+   "photo": "长椅双人（场景抠图）",
+   "desc": "立体挤出「触碰」大字被人物抠像咬住遮挡，前景描边 TOUCH 反压人物（前后穿插 3D）；触点涟漪/星芒、0.0cm 标注与朱印。",
+   "theme": "墨绿 / 香槟金 / 3D 咬字",
+   "w": 1080,
+   "h": 1620,
+   "layers": 32,
+   "preview": "previews/sakiko_08_touch3d.jpg",
+   "png": "sakiko_08_touch3d.png",
+   "psd": "sakiko_08_touch3d.psd"
+  },
+  {
+   "id": "dof",
+   "file": "sakiko_09_dof",
+   "group": "丰川祥子 × 若叶睦 · 触脸篇",
+   "title": "景深 · 3D 立体抠像",
+   "en": "DEPTH OF FIELD · f/1.2 POP-OUT",
+   "photo": "长椅双人（虚化原片 + 抠像）",
+   "desc": "同一张原片重虚化做冷调背景，前景场景抠像放大 1.04× 弹出并压住版心框；对焦环锁定摸脸触点，0.0cm · 36.5℃。",
+   "theme": "青黑 / 琥珀 / 景深弹出",
+   "w": 1080,
+   "h": 1620,
+   "layers": 30,
+   "preview": "previews/sakiko_09_dof.jpg",
+   "png": "sakiko_09_dof.png",
+   "psd": "sakiko_09_dof.psd"
+  },
+  {
+   "id": "palm",
+   "file": "sakiko_10_palm",
+   "group": "丰川祥子 × 若叶睦 · 触脸篇",
+   "title": "掌心 · 36.5℃",
+   "en": "TOUCH STUDY 10 · WARM EDITION",
+   "photo": "长椅双人（原片全幅 · 暖调）",
+   "desc": "暖米纸画册版式：原片做相纸相片（不抠图、不重绘），「掌心 / 36.5℃」衬线主标、触点涟漪与朱印，柔和书写午后那一下触碰。",
+   "theme": "米纸 / 朱砂 / 暖调画册",
+   "w": 1080,
+   "h": 1620,
+   "layers": 23,
+   "preview": "previews/sakiko_10_palm.jpg",
+   "png": "sakiko_10_palm.png",
+   "psd": "sakiko_10_palm.psd"
+  },
+  {
+   "id": "dual",
+   "file": "sakiko_11_dual",
+   "group": "丰川祥子 × 若叶睦 · 触脸篇",
+   "title": "昼与绿 · 双人特集",
+   "en": "A DAYLIGHT DUET — SAKIKO × MUTSUMI",
+   "photo": "长椅双人（场景抠图）",
+   "desc": "鼠尾草绿 × 雾蓝双色圆叠出「交集」，巨型衬线「睦 / 祥子」被中央双人抠像遮挡；♡ 与「她伸手，替她拂去午后的风」。",
+   "theme": "墨绿 / 鼠尾草 / 雾蓝双人",
+   "w": 1080,
+   "h": 1350,
+   "layers": 25,
+   "preview": "previews/sakiko_11_dual.jpg",
+   "png": "sakiko_11_dual.png",
+   "psd": "sakiko_11_dual.psd"
+  },
+  {
+   "id": "film",
+   "file": "sakiko_12_film",
+   "group": "丰川祥子 × 若叶睦 · 触脸篇",
+   "title": "午后胶片 · 35mm",
+   "en": "KODAK PORTRA 400 · FRAME 24A",
+   "photo": "长椅双人（原片全幅 · 胶片暖调）",
+   "desc": "35mm 胶片齿孔框 + 暖调原片全幅（不抠图）、右上漏光、橙色日期印「04 12 26」、竖排衬线「触到你的脸」与胶片小字。",
+   "theme": "胶片黑 / 橙色日期印 / 竖排",
+   "w": 1080,
+   "h": 1620,
+   "layers": 25,
+   "preview": "previews/sakiko_12_film.jpg",
+   "png": "sakiko_12_film.png",
+   "psd": "sakiko_12_film.psd"
   }
  ]
 }
