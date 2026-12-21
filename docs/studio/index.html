@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster Studio · 原片 → 分层海报</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23F2E51C%27/%3E%3Ctext x=%2716%27 y=%2724%27 text-anchor=%27middle%27 font-family=%27Arial Black%27 font-size=%2722%27 font-weight=%27900%27 fill=%27%2314160a%27%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">P</span>
+    <div class="brand-txt">
+      <b>Poster Studio</b>
+      <small>原片 → 分层海报 · AI 排版 · 局部改色 · 逐层编辑</small>
+    </div>
+  </div>
+  <div class="proj">
+    <span class="chip">CODEX&nbsp;×&nbsp;MCP&nbsp;风格工作台</span>
+    <input id="projName" title="工程名" spellcheck="false">
+  </div>
+  <div class="actions">
+    <label class="btn primary" id="btnImport" title="上传一张人物原片，自动抠图并套排版">
+      <input type="file" id="fileInput" accept="image/*" hidden>① 导入原片 · 抠图
+    </label>
+    <span class="split"></span>
+    <select id="schemeSel" title="切换方案工程（管理员 / 丰川祥子主题）"></select>
+    <select id="layoutSel" title="智能排版方案">
+      <option value="right">布局 A · 人物靠右（干员档案）</option>
+      <option value="center">布局 B · 人物居中（封面定格）</option>
+      <option value="left">布局 C · 人物靠左（镜像版式）</option>
+    </select>
+    <button class="btn" id="btnLayout" title="根据抠图轮廓重新组织人物、光带、碎片与标题">② 智能排版</button>
+    <span class="split"></span>
+    <button class="btn" id="btnPng" title="导出当前画面 PNG">导出 PNG</button>
+    <button class="btn accent" id="btnPsd" title="导出真正分层的 PSD（PS / Photopea 可逐层编辑）">导出分层 PSD</button>
+    <button class="btn" id="btnSave" title="保存工程 JSON 到 poster_studio/projects">保存工程</button>
+    <label class="btn ghost" title="打开已保存的工程 JSON">
+      <input type="file" id="loadInput" accept=".json,application/json" hidden>打开
+    </label>
+    <span class="split"></span>
+    <button class="btn icon" id="btnUndo" title="撤销 (Ctrl+Z)">↶</button>
+    <button class="btn icon" id="btnRedo" title="重做 (Ctrl+Y)">↷</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="panel left">
+    <section>
+      <h3><i></i>主题配色</h3>
+      <div class="palettes" id="palettes"></div>
+      <div class="row">
+        <label>主强调色</label>
+        <div class="inline">
+          <input type="color" id="accentPicker">
+          <input type="text" id="accentHex" class="hex" spellcheck="false">
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3><i></i>背景（着色器参数）</h3>
+      <div id="bgControls"></div>
+    </section>
+    <section class="grow">
+      <h3><i></i>图层 <span class="count" id="layerCount"></span></h3>
+      <div class="layer-tools">
+        <button class="mini" id="addText">＋ 文字</button>
+        <button class="mini" id="addImage">＋ 图片</button>
+        <button class="mini" id="addRect">＋ 色块</button>
+        <button class="mini" id="addSlash">＋ 斜线饰</button>
+      </div>
+      <ul class="layers" id="layerList"></ul>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="canvas-wrap">
+      <canvas id="view" width="1080" height="1620"></canvas>
+      <div class="busy" id="busy"><div class="spinner"></div><span id="busyText">处理中…</span></div>
+    </div>
+    <div class="statusbar">
+      <span id="statusText">就绪</span>
+      <span class="hint">拖动移动图层 · 右下角手柄缩放人物 · Delete 删除 · 方向键微调 · Ctrl+Z 撤销</span>
+      <span id="statusSize">1080 × 1620</span>
+    </div>
+  </section>
+
+  <aside class="panel right">
+    <section id="propsEmpty" class="empty">
+      <div class="empty-art">◫</div>
+      <p>在画布或左侧图层列表中选择一个图层</p>
+      <small>文字层可改文案/字体/渐变/描边/发光；人物层可做局部改色与替换。</small>
+    </section>
+    <div id="props"></div>
+  </aside>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="src/renderer.js"></script>
+<script src="src/templates.js"></script>
+<script src="src/themes.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

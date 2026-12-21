@@ -1,0 +1,12 @@
+# local-only heavy assets (model, proprietary fonts, cutouts, outputs)
+assets/
+.models/
+out/
+node_modules/
+tools/node_modules/
+__pycache__/
+*.pyc
+.tmp/
+# keep generated site + projects + source
+!docs/
+!projects/
