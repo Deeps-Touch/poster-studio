@@ -1,5 +1,5 @@
 # local-only heavy assets (model, proprietary fonts, cutouts, outputs)
-assets/
+/assets/
 .models/
 out/
 node_modules/
